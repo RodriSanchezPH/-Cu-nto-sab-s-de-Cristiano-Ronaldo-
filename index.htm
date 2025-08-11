@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Cristiano Ronaldo – BichoLover Completo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+  :root {
+    --bg-dark: #0a0f19;
+    --card-dark: #131a27;
+    --accent: #f1c40f;
+    --accent-light: #ffdd57;
+    --correct: #27ae60;
+    --wrong: #e74c3c;
+    --text-light: #e0e6eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--bg-dark), #19242f);
+    color: var(--text-light);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+  header, footer {
+    text-align: center;
+    padding: 10px;
+    color: var(--accent-light);
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+  }
+  .container {
+    width: 100%;
+    max-width: 800px;
+    background: var(--card-dark);
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+  .lead {
+    font-size: 1rem;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+  button.sound-toggle {
+    background: transparent;
+    border: none;
+    color: var(--accent-light);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform .2s;
+  }
+  button.sound-toggle:active {
+    transform: scale(1.1);
+  }
+  .quiz-panel {
+    padding: 24px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .question {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    min-height: 72px;
+  }
+  .options {
+    display: grid;
+    gap: 14px;
+  }
+  .option {
+    background: var(--bg-dark);
+    padding: 16px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform .1s, border-color .2s, background .2s;
+    font-size: 1.05rem;
+    user-select: none;
+  }
+  .option:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .option.correct {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .option.wrong {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+  .status {
+    margin: 18px 0 0;
+    font-weight: 600;
+    height: 28px;
+    min-height: 28px;
+  }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .btn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: background .2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg-dark);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-light);
+  }
+  .btn-primary:disabled {
+    background: rgba(241,196,15,0.4);
+    cursor: default;
+  }
+  .btn-ghost {
+    background: none;
+    border: 2px solid var(--accent-light);
+    color: var(--accent-light);
+  }
+  .btn-ghost:hover {
+    background: var(--accent-light);
+    color: var(--bg-dark);
+  }
+  .score-panel {
+    background: var(--bg-dark);
+    padding: 24px 20px;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .score {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent-light);
+  }
+  #finalPanel {
+    text-align: center;
+    margin-top: 28px;
+    padding: 20px;
+  }
+  #finalText {
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-bottom: 18px;
+  }
+  #finalImg {
+    width: 100%;
+    max-width: 340px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  @media (max-width: 800px) {
+    .container {
+      max-width: 95%;
+    }
+    .btn {
+      font-size: 1rem;
+      padding: 10px 14px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>Creado por: <strong>Rodrigo Sanchez</strong></header>
+
+<div class="container" role="main" aria-label="Quiz de Cristiano Ronaldo">
+  <div class="titulo">
+    <div>
+      <h1>¿Cuánto sabés de Cristiano Ronaldo?</h1>
+      <p class="lead">Poné a prueba tu fanatismo con este quiz completo y desafiante.</p>
+    </div>
+    <button id="muteBtn" class="sound-toggle" aria-pressed="false" aria-label="Activar o desactivar sonido">🔊 Sonido</button>
+  </div>
+
+  <div class="quiz-panel">
+    <div id="pregContainer">
+      <div class="question" id="pregunta">Cargando pregunta...</div>
+      <div class="options" id="opciones"></div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-ghost" id="prevBtn" aria-label="Pregunta anterior">◀ Anterior</button>
+      <button class="btn btn-primary" id="nextBtn" aria-label="Siguiente pregunta" disabled>Siguiente ▶</button>
+    </div>
+  </div>
+
+  <div class="score-panel" aria-live="polite" aria-atomic="true">
+    <div>Puntaje</div>
+    <div class="score"><span id="puntaje">0</span> / <span id="total">0</span></div>
+    <button class="btn btn-ghost" id="resetBtn" aria-label="Reiniciar quiz">Reiniciar</button>
+  </div>
+
+  <div id="finalPanel" style="display:none;">
+    <div id="finalText"></div>
+    <img id="finalImg" alt="Imagen de Cristiano Ronaldo" />
+    <button class="btn btn-primary" id="playAgainBtn" aria-label="Volver a jugar">Volver a jugar</button>
+  </div>
+</div>
+
+<footer>&copy; 2025 Rodrigo Sanchez</footer>
+
+<script>
+  const preguntas = [
+    { q:"¿En qué año nació Cristiano Ronaldo?", opts:["1985","1987","1984","1986"], a:"1985" },
+    { q:"¿Dónde nació Cristiano Ronaldo?", opts:["Madeira, Portugal","Lisboa, Portugal","Madrid, España","Funchal, Portugal"], a:"Funchal, Portugal" },
+    { q:"¿Cuál fue su primer club profesional?", opts:["Sporting de Lisboa","Nacional de Madeira","Manchester United","Real Madrid"], a:"Sporting de Lisboa" },
+    { q:"¿Cuántas veces ha ganado el Balón de Oro hasta 2023?", opts:["4","5","6","7"], a:"5" },
+    { q:"¿Cuántas Champions League ha ganado con el Real Madrid?", opts:["3","4","5","6"], a:"4" },
+    { q:"¿En qué año fichó por el Manchester United?", opts:["2002","2003","2004","2005"], a:"2003" },
+    { q:"¿En qué club juega Cristiano Ronaldo desde 2023?", opts:["Manchester United","Al Nassr","PSG","Juventus"], a:"Al Nassr" },
+    { q:"¿Con qué selección nacional juega Cristiano Ronaldo?", opts:["Brasil","Portugal","España","Italia"], a:"Portugal" },
+    { q:"¿Cuántos goles hizo Cristiano en la Eurocopa 2016?", opts:["3","4","5","6"], a:"3" },
+    { q:"¿Cuántos hijos tiene Cristiano Ronaldo?", opts:["2","3","4","5"], a:"4" },
+    { q:"¿Cuál es el apodo más popular de Cristiano Ronaldo?", opts:["CR7","Bicho","El Fénix","El Maestro"], a:"CR7" },
+    { q:"¿Cuántos goles marcó Cristiano en la temporada 2014-2015 con el Real Madrid?", opts:["48","61","51","55"], a:"48" },
+    { q:"¿En qué año debutó con la selección absoluta de Portugal?", opts:["2002","2003","2004","2005"], a:"2003" },
+    { q:"¿Cuántos goles lleva en partidos oficiales con clubes y selección (hasta 2023)?", opts:["850","900","1000","750"], a:"850" },
+    { q:"¿Qué número suele usar Cristiano Ronaldo en la camiseta?", opts:["7","9","10","11"], a:"7" },
+    { q:"¿Qué récord rompió en la UEFA Champions League?", opts:["Más goles en una temporada","Más hat-tricks","Más goles totales","Más partidos jugados"], a:"Más goles totales" },
+    { q:"¿Cuál es su altura aproximada?", opts:["1.75m","1.80m","1.85m","1.87m"], a:"1.87m" },
+    { q:"¿En qué año fichó por el Real Madrid?", opts:["2007","2008","2009","2010"], a:"2009" },
+    { q:"¿Cuál es el nombre completo de Cristiano Ronaldo?", opts:["Cristiano Ronaldo dos Santos Aveiro","Cristiano Ronaldo Silva","Cristiano dos Santos","Ronaldo Nazario"], a:"Cristiano Ronaldo dos Santos Aveiro" },
+    { q:"¿Cuál fue su equipo juvenil antes de debutar profesionalmente?", opts:["Nacional de Madeira","Sporting de Lisboa","Manchester United","Real Madrid"], a:"Nacional de Madeira" },
+    { q:"¿Qué logro importante consiguió con Portugal en 2016?", opts:["Campeón de la Eurocopa","Campeón Mundial","Copa América","Liga de Naciones"], a:"Campeón de la Eurocopa" },
+    { q:"¿Cuántos goles anotó en el Mundial de 2018?", opts:["4","5","3","2"], a:"4" },
+    { q:"¿En qué país nació?", opts:["España","Portugal","Brasil","Italia"], a:"Portugal" },
+    { q:"¿Cuántos goles hizo en su primer partido con el Real Madrid?", opts:["1","2","3","0"], a:"2" },
+    { q:"¿Cuál fue su club después de Manchester United?", opts:["Real Madrid","Juventus","Al Nassr","PSG"], a:"Real Madrid" }
+  ];
+
+  let idx = 0, score = 0;
+  let answered = Array(preguntas.length).fill(false);
+  const total = preguntas.length;
+
+  const preguntaEl = document.getElementById('pregunta');
+  const opcionesEl = document.getElementById('opciones');
+  const statusEl = document.getElementById('status');
+  const puntajeEl = document.getElementById('puntaje');
+  const totalEl = document.getElementById('total');
+  const finalPanel = document.getElementById('finalPanel');
+  const finalText = document.getElementById('finalText');
+  const finalImg = document.getElementById('finalImg');
+  const muteBtn = document.getElementById('muteBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  totalEl.textContent = total;
+  puntajeEl.textContent = score;
+
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  muteBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    muteBtn.textContent = soundEnabled ? "🔊 Sonido" : "🔇 Silencio";
+    muteBtn.setAttribute('aria-pressed', String(!soundEnabled));
+  });
+
+  function ensureAudio(){
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  // Sonido "Siuuuuu" tipo Ronaldo al acertar
+  function playSiuu(){
+    if (!soundEnabled) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    const freqs = [900, 1000, 1100, 1300, 1600];
+    freqs.forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(freq, t + i*0.15);
+      g.gain.setValueAtTime(0, t + i*0.15);
+      g.gain.linearRampToValueAtTime(0.15, t + i*0.15 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i*0.15 + 0.13);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(t + i*0.15);
+      o.stop(t + i*0.15 + 0.14);
+    });
+  }
+
+  // Sonido de gol (celebración)
+  function playGoal(){
+    if (!soundEnabled) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    [440, 554.37, 659.25].forEach((f,i)=>{
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f * (i===2?1.2:1), t + i*0.12);
+      g.gain.setValueAtTime(0, t + i*0.12);
+      g.gain.linearRampToValueAtTime(0.18, t + i*0.12 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i*0.12 + 0.45);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(t + i*0.12);
+      o.stop(t + i*0.12 + 0.6);
+    });
+  }
+
+  // Sonido de error
+  function playError(){
+    if (!soundEnabled) return;
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(120, t + 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + 0.35);
+  }
+
+  function render(){
+    const p = preguntas[idx];
+    preguntaEl.textContent = `Pregunta ${idx+1}. ${p.q}`;
+    opcionesEl.innerHTML = '';
+    p.opts.forEach(opt=>{
+      const d = document.createElement('div');
+      d.className = 'option';
+      d.textContent = opt;
+      d.tabIndex = 0;
+      d.onclick = ()=> onSelect(opt, d);
+      d.onkeydown = (e) => { if(e.key==='Enter' || e.key===' ') onSelect(opt, d); };
+      if (answered[idx]) d.style.pointerEvents = 'none';
+      opcionesEl.appendChild(d);
+    });
+    statusEl.textContent = answered[idx] ? 'Ya respondida' : '';
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = !answered[idx];
+  }
+
+  function onSelect(opt, el){
+    if (answered[idx]) return;
+    answered[idx] = true;
+    nextBtn.disabled = false;
+    const correcto = (opt === preguntas[idx].a);
+    if (correcto){
+      el.classList.add('correct');
+      score++;
+      puntajeEl.textContent = score;
+      statusEl.textContent = '✅ ¡Correcto! Siuuuuuu!';
+      playSiuu();
+    } else {
+      el.classList.add('wrong');
+      statusEl.textContent = `❌ Incorrecto. Respuesta correcta: ${preguntas[idx].a}`;
+      playError();
+      Array.from(opcionesEl.children).forEach(child=>{
+        if (child.textContent === preguntas[idx].a) child.classList.add('correct');
+        child.style.pointerEvents = 'none';
+      });
+    }
+    // Bloquea opciones después de responder
+    Array.from(opcionesEl.children).forEach(child=>{
+      child.style.pointerEvents = 'none';
+    });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (idx < total - 1) {
+      idx++;
+      render();
+    }
+    if (idx === total - 1) {
+      nextBtn.disabled = true;
+    }
+    checkEnd();
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (idx > 0) {
+      idx--;
+      render();
+    }
+    checkEnd();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  playAgainBtn.addEventListener('click', () => {
+    resetGame();
+  });
+
+  function checkEnd(){
+    if (idx === total - 1 && answered.every(v => v)) {
+      showResult();
+    } else {
+      finalPanel.style.display = 'none';
+      document.querySelector('.quiz-panel').style.display = 'flex';
+      document.querySelector('.score-panel').style.display = 'block';
+    }
+  }
+
+  function showResult(){
+    document.querySelector('.quiz-panel').style.display = 'none';
+    document.querySelector('.score-panel').style.display = 'none';
+    finalPanel.style.display = 'block';
+
+    let text = "";
+    let imgSrc = "";
+
+    const percent = (score / total) * 100;
+
+    if (percent === 100) {
+      text = "¡Impresionante! Sos un verdadero BichoLover extremo. ¡Nada se te escapa!";
+      imgSrc = "https://i.imgur.com/NkXo5Kx.jpg"; // Ronaldo festejando con trofeo
+      playGoal();
+    } else if (percent >= 80) {
+      text = "¡Muy bien! Sos un BichoLover con conocimiento sólido sobre CR7.";
+      imgSrc = "https://i.imgur.com/luyZ0pV.jpg"; // Ronaldo con la camiseta de Portugal
+      playGoal();
+    } else if (percent >= 50) {
+      text = "No está mal, pero podés mejorar. ¡Seguí aprendiendo sobre el mejor!";
+      imgSrc = "https://i.imgur.com/9seULCo.jpg"; // Ronaldo en acción
+    } else {
+      text = "¡Hay que entrenar más! Pero ánimo, todos empezamos en algún lugar.";
+      imgSrc = "https://i.imgur.com/9jskSlE.jpg"; // Ronaldo pensativo
+    }
+
+    finalText.textContent = `${text} \nTu puntaje: ${score} de ${total}`;
+    finalImg.src = imgSrc;
+    finalImg.alt = "Imagen de Cristiano Ronaldo";
+
+  }
+
+  function resetGame(){
+    idx = 0;
+    score = 0;
+    answered = Array(preguntas.length).fill(false);
+    puntajeEl.textContent = score;
+    finalPanel.style.display = 'none';
+    document.querySelector('.quiz-panel').style.display = 'flex';
+    document.querySelector('.score-panel').style.display = 'block';
+    nextBtn.disabled = true;
+    render();
+  }
+
+  // Inicializa
+  resetGame();
+
+</script>
+
+</body>
+</html>
